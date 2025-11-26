@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, KeyboardEvent } from "react";
 
 import {
   ChevronDown,
@@ -31,6 +31,8 @@ const List = <T extends UnknownRecord>({
   searchPlaceholder = "검색어를 입력하세요.",
   rowKey,
   emptyMessage = "표시할 데이터가 없습니다.",
+  onRowClick,
+  selected,
 }: ListProps<T>) => {
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [openFilterKey, setOpenFilterKey] = useState<string | null>(null);
@@ -92,6 +94,17 @@ const List = <T extends UnknownRecord>({
 
       return null;
     });
+  };
+
+  const handleRowKeyDown = (
+    event: KeyboardEvent<HTMLTableRowElement>,
+    row: T
+  ) => {
+    if (!onRowClick) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onRowClick(row);
+    }
   };
 
   const columnOptions = useMemo(() => {
@@ -196,7 +209,7 @@ const List = <T extends UnknownRecord>({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
+    <div className="z-50 relative overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
       {searchable ? (
         <div className="flex flex-wrap items-center gap-2 border-b border-neutral-100 px-4 py-3">
           <input
@@ -217,7 +230,7 @@ const List = <T extends UnknownRecord>({
           ) : null}
         </div>
       ) : null}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto  min-h-72">
         <table className="min-w-full divide-y divide-neutral-200 text-left text-sm">
           <thead className="bg-neutral-50 text-xs font-semibold uppercase tracking-wide text-neutral-500">
             <tr>
@@ -313,7 +326,7 @@ const List = <T extends UnknownRecord>({
               })}
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-100 text-sm text-neutral-800">
+          <tbody className="divide-y divide-neutral-100  text-sm text-neutral-800">
             {sortedData.length === 0 ? (
               <tr>
                 <td
@@ -328,9 +341,36 @@ const List = <T extends UnknownRecord>({
                 const uniqueKey = rowKey
                   ? rowKey(row, rowIndex)
                   : `row-${rowIndex}`;
+                const isRowClickable = Boolean(onRowClick);
+                const rowClassNames = [
+                  `${
+                    selected && row.mchtCode === selected.mchtCode
+                      ? "bg-neutral-100"
+                      : ""
+                  } hover:bg-neutral-50`,
+                  isRowClickable
+                    ? "cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-neutral-300"
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")
+                  .trim();
 
                 return (
-                  <tr key={uniqueKey} className="hover:bg-neutral-50">
+                  <tr
+                    key={uniqueKey}
+                    className={rowClassNames}
+                    onClick={
+                      isRowClickable ? () => onRowClick?.(row) : undefined
+                    }
+                    onKeyDown={
+                      isRowClickable
+                        ? (event) => handleRowKeyDown(event, row)
+                        : undefined
+                    }
+                    tabIndex={isRowClickable ? 0 : undefined}
+                    role={isRowClickable ? "button" : undefined}
+                  >
                     {columnKeys.map((key) => {
                       const renderer = getRenderer(key);
                       const value = row[key as keyof T];

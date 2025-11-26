@@ -24,4 +24,6 @@ export type ListProps<T extends UnknownRecord> = {
   searchPlaceholder?: string;
   rowKey?: (row: T, index: number) => string;
   emptyMessage?: string;
+  onRowClick?: (row: T) => void;
+  selected?: T | null;
 };

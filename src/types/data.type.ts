@@ -45,3 +45,8 @@ export type PaymentListLabels = NonNullable<ListProps<PaymentType>["labels"]>;
 export type PaymentListRenderers = NonNullable<ListProps<PaymentType>["renderers"]>;
 export type PaymentListFilterConfig = NonNullable<ListProps<PaymentType>["filterConfig"]>;
 export type PaymentListSortableKeys = NonNullable<ListProps<PaymentType>["sortableKeys"]>;
+
+export type MerchantListLabels = NonNullable<ListProps<MerchantType>["labels"]>;
+export type MerchantListRenderers = NonNullable<ListProps<MerchantType>["renderers"]>;
+export type MerchantListFilterConfig = NonNullable<ListProps<MerchantType>["filterConfig"]>;
+export type MerchantListSortableKeys = NonNullable<ListProps<MerchantType>["sortableKeys"]>;

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 export async function GET(request: Request, { params }: { params: { mchtCode: string }}) {
-  const { mchtCode } = params;
+  const { mchtCode } = await params;
 
   if (!mchtCode) {
     return NextResponse.json({ status: "error", message: "mchtCode is required" }, { status: 400 });
