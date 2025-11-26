@@ -8,6 +8,7 @@ import {
   normalizePaymentsResponse,
 } from "../../lib/utils/payments";
 import {
+  PAYMENT_CURRENCY_CODES,
   PAYMENT_METHOD_CODES,
   PAYMENT_STATUS_CODES,
   type PaymentListFilterConfig,
@@ -37,11 +38,28 @@ const paymentRenderers: PaymentListRenderers = {
       {formatDateTime((value as string) ?? "")}
     </span>
   ),
+  status: (value) => (
+    <span
+      className={`inline-flex items-center rounded-full ${
+        value === "SUCCESS"
+          ? "bg-blue-100"
+          : value === "CANCELLED"
+          ? "bg-neutral-200"
+          : value === "PENDING"
+          ? "bg-amber-100"
+          : "bg-red-100"
+      } px-2 py-0.5 text-xs font-semibold text-neutral-700`}
+    >
+      {(value as string) ?? "-"}
+    </span>
+  ),
 };
 
 const paymentFilterConfig: PaymentListFilterConfig = {
   payType: PAYMENT_METHOD_CODES,
   status: PAYMENT_STATUS_CODES,
+  currency: PAYMENT_CURRENCY_CODES
+
 };
 
 const paymentSortableKeys: PaymentListSortableKeys = [
@@ -52,8 +70,7 @@ const paymentSortableKeys: PaymentListSortableKeys = [
 ];
 
 const PaymentsPage = () => {
-  const { data, isPending, isError, error, refetch } =
-    useGetPaymentsList();
+  const { data, isPending, isError, error, refetch } = useGetPaymentsList();
 
   const payments = normalizePaymentsResponse(data);
 

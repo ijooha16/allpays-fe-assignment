@@ -1,15 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
 
-import {
-  ChevronDown,
-  ChevronUp,
-  ChevronsUpDown,
-  SlidersIcon,
-} from "lucide-react";
-
+import ListFilterControl from "../../components/layout/list-option";
+import ListSortControl from "../../components/layout/list-sort-control";
 import {
   compareByType,
   formatCellValue,
@@ -38,6 +33,7 @@ const List = <T extends UnknownRecord>({
   const [openFilterKey, setOpenFilterKey] = useState<string | null>(null);
   const [searchValue, setSearchValue] = useState("");
   const [sortConfig, setSortConfig] = useState<SortState>(null);
+  const filterContainersRef = useRef<Record<string, HTMLDivElement | null>>({});
 
   const columnKeys = useMemo(() => {
     const keySet = new Set<string>();
@@ -194,6 +190,23 @@ const List = <T extends UnknownRecord>({
     setOpenFilterKey(null);
   };
 
+  useEffect(() => {
+    if (!openFilterKey) return undefined;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      const container = filterContainersRef.current[openFilterKey];
+      if (container?.contains(event.target as Node)) {
+        return;
+      }
+      setOpenFilterKey(null);
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [openFilterKey]);
+
   const getLabel = (key: string) => {
     if (labels && key in labels) {
       return labels[key as keyof T & string] as string;
@@ -242,85 +255,43 @@ const List = <T extends UnknownRecord>({
                 const hasFilter = Boolean(filters[key]);
                 const currentSortDirection =
                   sortConfig?.key === key ? sortConfig.direction : null;
+                const registerFilterContainer = (
+                  node: HTMLDivElement | null
+                ) => {
+                  if (node) {
+                    filterContainersRef.current[key] = node;
+                  } else {
+                    delete filterContainersRef.current[key];
+                  }
+                };
 
                 return (
                   <th key={key} className="relative px-4 py-3">
                     <div className="flex items-center gap-2 text-neutral-600">
-                      {isSortable ? (
-                        <button
-                          type="button"
-                          onClick={() => toggleSort(key)}
-                          className="flex items-center gap-1 font-medium text-neutral-700 transition hover:text-neutral-900"
-                        >
-                          <span>{label}</span>
-                          <span className="text-[10px] text-neutral-400">
-                            {currentSortDirection === "asc" ? (
-                              <ChevronUp size={16} color="blue" />
-                            ) : currentSortDirection === "desc" ? (
-                              <ChevronDown size={16} color="red" />
-                            ) : (
-                              <ChevronsUpDown size={16} />
-                            )}
-                          </span>
-                        </button>
-                      ) : (
-                        <span className="font-medium text-neutral-600">
-                          {label}
-                        </span>
-                      )}
+                      <ListSortControl
+                        label={label}
+                        isSortable={isSortable}
+                        direction={currentSortDirection}
+                        onToggle={() => toggleSort(key)}
+                      />
+
                       {filterable ? (
-                        <button
-                          type="button"
-                          onClick={() =>
+                        <ListFilterControl
+                          hasFilter={hasFilter}
+                          activeLabel={filters[key]}
+                          isOpen={isOpen}
+                          options={columnOptions[key] ?? []}
+                          onToggle={() =>
                             setOpenFilterKey((prev) =>
                               prev === key ? null : key
                             )
                           }
-                          className="text-[10px] text-neutral-400 transition hover:text-neutral-700"
-                        >
-                          {hasFilter ? (
-                            <div className="text-neutral-400 font-semibold hover:text-neutral-700">
-                              {filters[key]}
-                            </div>
-                          ) : (
-                            <SlidersIcon size={16} />
-                          )}
-                        </button>
+                          onReset={() => handleFilterChange(key, null)}
+                          onSelect={(option) => handleFilterChange(key, option)}
+                          registerContainer={registerFilterContainer}
+                        />
                       ) : null}
                     </div>
-
-                    {filterable && isOpen ? (
-                      <div className="absolute right-0 top-full z-10 mt-2 w-48 rounded-lg border border-neutral-200 bg-white p-3 text-xs shadow-lg">
-                        <p className="mb-2 text-[11px] font-medium text-neutral-500">
-                          {label} 기준으로 필터
-                        </p>
-                        <button
-                          type="button"
-                          className="mb-1 w-full rounded-md px-2 py-1 text-left text-neutral-600 hover:bg-neutral-100"
-                          onClick={() => handleFilterChange(key, null)}
-                        >
-                          전체 보기
-                        </button>
-                        <div className="max-h-48 overflow-y-auto rounded-md border border-dashed border-neutral-100">
-                          {columnOptions[key]?.length ? (
-                            columnOptions[key].map((option, index) => (
-                              <button
-                                key={`${key}-${option}-${index}`}
-                                type="button"
-                                className="block w-full px-2 py-1 text-left text-neutral-700 hover:bg-neutral-100"
-                                onClick={() => handleFilterChange(key, option)}
-                              >
-                                {option || "값 없음"}
-                              </button>
-                            ))
-                          ) : (
-                            <p className="px-2 py-3 text-center text-[11px] text-neutral-400">
-                              선택할 값이 없습니다.
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    ) : null}
                   </th>
                 );
               })}

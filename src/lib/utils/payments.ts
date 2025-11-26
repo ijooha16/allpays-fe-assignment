@@ -17,6 +17,7 @@ export const normalizePaymentsResponse = (raw: unknown): PaymentType[] => {
 };
 
 export const formatAmount = (amount: string, currency?: string) => {
+  
   if (!amount) return "-";
 
   const numeric = Number(amount);

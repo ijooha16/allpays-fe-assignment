@@ -28,7 +28,17 @@ const merchantLabels: MerchantListLabels = {
 
 const merchantRenderers: MerchantListRenderers = {
   status: (value) => (
-    <span className="inline-flex items-center rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-semibold text-neutral-700">
+    <span
+      className={`inline-flex items-center rounded-full ${
+        value === "ACTIVE"
+          ? "bg-blue-100"
+          : value === "INACTIVE"
+          ? "bg-neutral-200"
+          : value === "READY"
+          ? "bg-amber-100"
+          : "bg-red-100"
+      } px-2 py-0.5 text-xs font-semibold text-neutral-700`}
+    >
       {(value as string) ?? "-"}
     </span>
   ),
@@ -117,7 +127,7 @@ const MerchantsPage = () => {
             selected={selectedMerchant}
           />
         )}
-  
+
         {selectedMerchant ? (
           <MerchantDetailsModal
             merchant={selectedMerchant}
