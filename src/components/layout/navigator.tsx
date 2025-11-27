@@ -1,5 +1,6 @@
 "use client";
 
+import { Stars } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -14,7 +15,10 @@ const Navigator = () => {
   return (
     <div className="sticky md:gap-0 gap-14 flex pl-4 md:flex-col w-62 flex-nowrap min-w-42 bg-white rounded-2xl h-[calc(100vh-80px)]">
       <div className="font-bold text-2xl px-2 py-8 text-[#4a8c68]">
-        (주)올페이즈
+        <div className="flex gap-2 items-center">
+          <Stars />
+          Logo
+        </div>
       </div>
       <div className="flex flex-col w-full">
         {items.map((item) => (
@@ -39,7 +43,7 @@ const LinkItem = ({ href, label, isActive }: LinkItemProps) => {
       href={href}
       className={`${
         isActive ? "text-black bg-[#f7f7f7]" : "text-neutral-400"
-      } font-semibold text-lg py-3.5 px-6 hover:bg-gray-50 rounded-tl-full rounded-bl-full`}
+      } font-semibold text-md py-3.5 px-6 hover:bg-gray-50 rounded-tl-full rounded-bl-full`}
     >
       {label}
     </Link>

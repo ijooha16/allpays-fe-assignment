@@ -9,7 +9,7 @@ export type MerchantStatusCode = (typeof MERCHANT_STATUS_CODES)[number];
 export const PAYMENT_METHOD_CODES = ["ONLINE", "DEVICE", "MOBILE", "VACT", "BILLING"] as const;
 export type PaymentMethodCode = (typeof PAYMENT_METHOD_CODES)[number];
 
-export const PAYMENT_CURRENCY_CODES = ["KRW", "USD", "EUR", "JPY", "CNY"] as const;
+export const PAYMENT_CURRENCY_CODES = ["KRW", "USD"] as const;
 export type PaymentCurrencyCode = (typeof PAYMENT_CURRENCY_CODES)[number];
 
 export type PaymentType = {
