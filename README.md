@@ -1,36 +1,24 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## 실행 방법
 
-## Getting Started
-
-First, run the development server:
-
-```bash
+```
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 라이브러리
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `Chart.js`
+- https://www.chartjs.org/docs/latest/
+- `react-chartjs-2`로 라인/바/도넛 그래프를 구성하고, Chart.js 옵션을 직접 정의해 레이아웃 등을 커스터마이징했습니다.
+LineChart는 데이터셋과 라벨만 props로 받고, 옵션에서 fill, tension 등을 적용해 부드러운 곡선과 영역 채우기를 구현했습니다.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-## Learn More
 
-To learn more about Next.js, take a look at the following resources:
+## 디자인 의도
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 대시보드
+- 카드와 차트를 사용하여 다양한 데이터를 시각화해 보기 쉽도록 구성했습니다. 가장 중요하다고 판단되는 가맹점과 매출 위주로 구현했습니다.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 리스트
+- **검색기능**을 통해 원하는 정보를 쉽게 찾을 수 있도록 했습니다.
+- **필터와 정렬**로 원하는 항목의 데이터를 선택해 확인할 수 있습니다.

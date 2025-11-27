@@ -1,6 +1,5 @@
 import type { MerchantType, PaymentType } from "@/src/types/data.type";
 
-
 const toDate = (input: string | Date) =>
   input instanceof Date ? input : new Date(input);
 
