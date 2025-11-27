@@ -86,11 +86,10 @@ const MerchantsPage = () => {
   };
 
   return (
-    <section className="space-y-6 px-4 py-6 md:px-8">
+   <section className="space-y-6">
       <header className="space-y-2">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h1 className="text-2xl font-semibold text-neutral-900">가맹점</h1>
-        </div>
+        <h1 className="text-2xl font-semibold text-neutral-900">Merchants</h1>
+        <p className="font-semibold text-neutral-400">가맹점</p>
       </header>
 
       <div className="flex">

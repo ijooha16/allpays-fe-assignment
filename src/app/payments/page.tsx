@@ -58,8 +58,7 @@ const paymentRenderers: PaymentListRenderers = {
 const paymentFilterConfig: PaymentListFilterConfig = {
   payType: PAYMENT_METHOD_CODES,
   status: PAYMENT_STATUS_CODES,
-  currency: PAYMENT_CURRENCY_CODES
-
+  currency: PAYMENT_CURRENCY_CODES,
 };
 
 const paymentSortableKeys: PaymentListSortableKeys = [
@@ -75,11 +74,10 @@ const PaymentsPage = () => {
   const payments = normalizePaymentsResponse(data);
 
   return (
-    <section className="space-y-6 px-4 py-6 md:px-8">
+    <section className="space-y-6">
       <header className="space-y-2">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h1 className="text-2xl font-semibold text-neutral-900">거래 내역</h1>
-        </div>
+        <h1 className="text-2xl font-semibold text-neutral-900">Payments</h1>
+        <p className="font-semibold text-neutral-400">거래 내역</p>
       </header>
 
       {isPending ? (

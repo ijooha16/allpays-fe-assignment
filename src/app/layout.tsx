@@ -29,9 +29,11 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <div className="flex gap-12">
+        <div className="flex justify-center my-10 gap-6">
           <Navigator />
-          <ReactQueryProvider>{children}</ReactQueryProvider>
+          <div className="w-5xl">
+            <ReactQueryProvider>{children}</ReactQueryProvider>
+          </div>
         </div>
       </body>
     </html>

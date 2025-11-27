@@ -24,7 +24,7 @@ const MerchantDetailsModal = ({
       aria-modal="true"
     >
       <div
-        className="w-full max-w-2xl rounded-br-2xl rounded-tr-2xl -translate-x-8 bg-neutral-100 p-6 pl-10"
+        className="w-full max-w-2xl rounded-2xl bg-white border border-neutral-200 p-6 pl-10"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between">
@@ -60,7 +60,7 @@ const MerchantDetailsModal = ({
               </div>
             </div>
           ) : detailEntries.length ? (
-            <dl className="mt-4 divide-y divide-neutral-100 rounded-xl border border-neutral-100 bg-white">
+            <dl className="mt-4 divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-[#f7f7f7]">
               {detailEntries.map(([key, value]) => (
                 <div
                   key={key}

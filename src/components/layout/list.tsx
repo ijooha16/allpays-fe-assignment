@@ -3,18 +3,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
 
-import ListFilterControl from "../../components/layout/list-option";
-import ListSortControl from "../../components/layout/list-sort-control";
+import ListContent from "@/src/components/layout/list-content";
+import ListToolbar from "@/src/components/layout/list-toolbar";
 import {
   compareByType,
   formatCellValue,
   toReadableLabel,
-} from "../../lib/utils/list";
+} from "@/src/lib/utils/list";
 import type {
   ListProps,
   SortState,
   UnknownRecord,
-} from "../../types/list.type";
+} from "@/src/types/list.type";
 
 const List = <T extends UnknownRecord>({
   data,
@@ -214,158 +214,44 @@ const List = <T extends UnknownRecord>({
     return toReadableLabel(key);
   };
 
-  const getRenderer = (key: string) => {
-    if (renderers && key in renderers) {
-      return renderers[key as keyof T & string];
-    }
-    return undefined;
-  };
-
   return (
-    <div className="z-50 relative overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
-      {searchable ? (
-        <div className="flex flex-wrap items-center gap-2 border-b border-neutral-100 px-4 py-3">
-          <input
-            type="search"
-            value={searchValue}
-            placeholder={searchPlaceholder}
-            onChange={handleSearchChange}
-            className="w-full flex-1 rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-500 focus:outline-none focus:ring-2 focus:ring-neutral-200"
-          />
-          {searchValue ? (
-            <button
-              type="button"
-              onClick={() => setSearchValue("")}
-              className="rounded-md px-3 py-2 text-sm text-neutral-500 transition hover:bg-neutral-100"
-            >
-              검색 초기화
-            </button>
-          ) : null}
-        </div>
-      ) : null}
-      <div className="overflow-x-auto  min-h-72">
-        <table className="min-w-full divide-y divide-neutral-200 text-left text-sm">
-          <thead className="bg-neutral-50 text-xs font-semibold uppercase tracking-wide text-neutral-500">
-            <tr>
-              {columnKeys.map((key) => {
-                const label = getLabel(key);
-                const filterable = filterableKeys.has(key);
-                const isSortable = sortableKeySet.has(key);
-                const isOpen = openFilterKey === key;
-                const hasFilter = Boolean(filters[key]);
-                const currentSortDirection =
-                  sortConfig?.key === key ? sortConfig.direction : null;
-                const registerFilterContainer = (
-                  node: HTMLDivElement | null
-                ) => {
-                  if (node) {
-                    filterContainersRef.current[key] = node;
-                  } else {
-                    delete filterContainersRef.current[key];
-                  }
-                };
-
-                return (
-                  <th key={key} className="relative px-4 py-3">
-                    <div className="flex items-center gap-2 text-neutral-600">
-                      <ListSortControl
-                        label={label}
-                        isSortable={isSortable}
-                        direction={currentSortDirection}
-                        onToggle={() => toggleSort(key)}
-                      />
-
-                      {filterable ? (
-                        <ListFilterControl
-                          hasFilter={hasFilter}
-                          activeLabel={filters[key]}
-                          isOpen={isOpen}
-                          options={columnOptions[key] ?? []}
-                          onToggle={() =>
-                            setOpenFilterKey((prev) =>
-                              prev === key ? null : key
-                            )
-                          }
-                          onReset={() => handleFilterChange(key, null)}
-                          onSelect={(option) => handleFilterChange(key, option)}
-                          registerContainer={registerFilterContainer}
-                        />
-                      ) : null}
-                    </div>
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-neutral-100  text-sm text-neutral-800">
-            {sortedData.length === 0 ? (
-              <tr>
-                <td
-                  className="px-4 py-32 text-center text-sm text-neutral-400"
-                  colSpan={Math.max(columnKeys.length, 1)}
-                >
-                  {emptyMessage}
-                </td>
-              </tr>
-            ) : (
-              sortedData.map((row, rowIndex) => {
-                const uniqueKey = rowKey
-                  ? rowKey(row, rowIndex)
-                  : `row-${rowIndex}`;
-                const isRowClickable = Boolean(onRowClick);
-                const rowClassNames = [
-                  `${
-                    selected && row.mchtCode === selected.mchtCode
-                      ? "bg-neutral-100"
-                      : ""
-                  } hover:bg-neutral-50`,
-                  isRowClickable
-                    ? "cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-neutral-300"
-                    : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ")
-                  .trim();
-
-                return (
-                  <tr
-                    key={uniqueKey}
-                    className={rowClassNames}
-                    onClick={
-                      isRowClickable ? () => onRowClick?.(row) : undefined
-                    }
-                    onKeyDown={
-                      isRowClickable
-                        ? (event) => handleRowKeyDown(event, row)
-                        : undefined
-                    }
-                    tabIndex={isRowClickable ? 0 : undefined}
-                    role={isRowClickable ? "button" : undefined}
-                  >
-                    {columnKeys.map((key) => {
-                      const renderer = getRenderer(key);
-                      const value = row[key as keyof T];
-                      const fallback = formatCellValue(value);
-                      const content =
-                        renderer?.(value, row) ??
-                        (fallback === "" ? (
-                          <span className="text-neutral-400">-</span>
-                        ) : (
-                          fallback
-                        ));
-
-                      return (
-                        <td key={key} className="px-4 py-3 align-middle">
-                          {content}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+    <div className="z-50 relative">
+      <ListToolbar
+        searchable={searchable}
+        searchValue={searchValue}
+        searchPlaceholder={searchPlaceholder}
+        onChange={handleSearchChange}
+      />
+      <div className="mt-3 z-50 relative overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+        <ListContent
+          columnKeys={columnKeys}
+          columnOptions={columnOptions}
+          filters={filters}
+          sortableKeySet={sortableKeySet}
+          sortConfig={sortConfig}
+          openFilterKey={openFilterKey}
+          data={sortedData}
+          renderers={renderers}
+          rowKey={rowKey}
+          emptyMessage={emptyMessage}
+          filterableKeys={filterableKeys}
+          getLabel={getLabel}
+          onToggleSort={toggleSort}
+          onFilterChange={handleFilterChange}
+          onToggleFilter={(key) =>
+            setOpenFilterKey((prev) => (prev === key ? null : key))
+          }
+          registerFilterContainer={(key, node) => {
+            if (node) {
+              filterContainersRef.current[key] = node;
+            } else {
+              delete filterContainersRef.current[key];
+            }
+          }}
+          onRowClick={onRowClick}
+          onRowKeyDown={handleRowKeyDown}
+          selected={selected}
+        />
       </div>
     </div>
   );
