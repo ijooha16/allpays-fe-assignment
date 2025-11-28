@@ -72,6 +72,8 @@ const List = <T extends UnknownRecord>({
     return new Set(Object.keys(filterConfig as Record<string, unknown>));
   }, [filterConfig]);
 
+  const hasActiveFilters = Object.keys(filters).length > 0;
+
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchValue(event.target.value);
   };
@@ -190,6 +192,11 @@ const List = <T extends UnknownRecord>({
     setOpenFilterKey(null);
   };
 
+  const clearFilters = () => {
+    setFilters({});
+    setOpenFilterKey(null);
+  };
+
   useEffect(() => {
     if (!openFilterKey) return undefined;
 
@@ -221,6 +228,8 @@ const List = <T extends UnknownRecord>({
         searchValue={searchValue}
         searchPlaceholder={searchPlaceholder}
         onChange={handleSearchChange}
+        hasActiveFilters={hasActiveFilters}
+        onClearFilters={clearFilters}
       />
       <div className="mt-3 z-50 relative overflow-hidden rounded-2xl border border-neutral-200 bg-white">
         <ListContent
